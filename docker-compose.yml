@@ -1,0 +1,35 @@
+services:
+  postgres:
+    image: postgis/postgis:15-3.4
+    container_name: whfah_postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: whfah
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    container_name: whfah_redis
+    ports:
+      - "6379:6379"
+
+  api:
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile.dev
+    container_name: whfah_api
+    ports:
+      - "3001:3001"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/whfah
+      REDIS_URL: redis://redis:6379
+      PORT: 3001
+    depends_on:
+      - postgres
+
+volumes:
+  pgdata:
